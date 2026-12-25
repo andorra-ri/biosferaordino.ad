@@ -23,6 +23,7 @@ export default {
   emits: ['progress', 'enter', 'exit'],
   setup(props, { emit }) {
     const scroller = scrollama();
+    const handleResize = () => scroller.resize();
 
     onMounted(() => {
       scroller
@@ -31,10 +32,14 @@ export default {
         .onStepEnter(res => emit('enter', res))
         .onStepExit(res => emit('exit', res));
 
-      document.addEventListener('resize', scroller.resize());
+      window.addEventListener('resize', handleResize);
     });
 
-    onUnmounted(() => scroller.destroy());
+    onUnmounted(() => {
+      window.removeEventListener('resize', handleResize);
+      scroller.destroy();
+    });
+
     return {};
   },
 };

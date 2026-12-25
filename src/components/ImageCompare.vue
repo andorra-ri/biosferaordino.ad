@@ -2,8 +2,7 @@
   <div
     class="image-compare"
     :style="`--x:${xMask}`"
-    @mouseenter="bindMouse"
-    @mouseleave="unbindMouse"
+    @mousemove="onMove"
     @touchmove="onMove">
     <div class="before">
       <webp-image :src="before" class="cover" />
@@ -32,20 +31,11 @@ export default {
 
     const onMove = event => {
       const { clientX } = event.touches?.[0] || event;
-      xMask.value = `${clientX}px`;
+      const left = event.currentTarget?.getBoundingClientRect?.().left || 0;
+      xMask.value = `${clientX - left}px`;
     };
 
-    const bindMouse = ({ target }) => {
-      target.addEventListener('mousemove', onMove);
-      target.addEventListener('touchmove', onMove);
-    };
-
-    const unbindMouse = ({ target }) => {
-      target.removeEventListener('mousemove', onMove);
-      target.removeEventListener('touchemove', onMove);
-    };
-
-    return { bindMouse, unbindMouse, onMove, xMask };
+    return { onMove, xMask };
   },
 };
 </script>
